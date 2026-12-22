@@ -3,3 +3,6 @@ learning/
 .venv/
 
 models/
+
+__pycache__/
+
