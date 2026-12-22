@@ -19,7 +19,13 @@ while True:
         break
 
     result = detector.detect(frame)
-    print(len(result.pose_landmarks))
+    height, width = frame.shape[:2]
+    for points in (result.pose_landmarks, result.left_hand_landmarks, result.right_hand_landmarks):
+        for point in points:
+            x = int(point.x * width)
+            y = int(point.y * height)
+            cv2.circle(frame, (x, y), 4, (0, 255, 0), -1)
+
     cv2.imshow("Pose Stickers", frame)
 
     # checks if you pressed q, but the window also won't show anything without waitKey
