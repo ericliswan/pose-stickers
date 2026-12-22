@@ -17,6 +17,7 @@ class Detector:
         self.landmarker = vision.HolisticLandmarker.create_from_options(options)
 
     def detect(self, frame):
+        # opencv does colours backwards, so swap them for mediapipe
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         return self.landmarker.detect_for_video(image, int(time.monotonic() * 1000))
