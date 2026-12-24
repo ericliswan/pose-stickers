@@ -28,6 +28,14 @@ while True:
             y = int(point.y * height)
             cv2.circle(frame, (x, y), 4, (0, 255, 0), -1)
 
+    # face is None when nobodys there, so skip those frames
+    if result.face_blendshapes and result.pose_landmarks:
+        face = {item.category_name: item.score for item in result.face_blendshapes}
+        # 15 and 16 are your wrists
+        left = result.pose_landmarks[15].visibility
+        right = result.pose_landmarks[16].visibility
+        print(f"mouth {face['jawOpen']:.2f}  left wrist {left:.2f}  right wrist {right:.2f}")
+
     cv2.imshow("Pose Stickers", frame)
 
     # checks if you pressed q, but the window also won't show anything without waitKey
