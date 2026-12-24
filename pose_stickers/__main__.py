@@ -1,4 +1,5 @@
 import sys
+import time
 
 import cv2
 from pose_stickers.detector import Detector
@@ -11,6 +12,10 @@ if not camera.isOpened():
     sys.exit("Camera won't open. Check camera permissions for your terminal app.")
 
 detector = Detector()
+mirrored = True
+fps = 0
+last_time = time.monotonic()
+
 # a video is just loads of pictures, so keep grabbing one and showing it
 while True:
     ok, frame = camera.read()
@@ -36,11 +41,23 @@ while True:
         right = result.pose_landmarks[16].visibility
         print(f"mouth {face['jawOpen']:.2f}  left wrist {left:.2f}  right wrist {right:.2f}")
 
+    # flip before writing the text, otherwise the text is backwards
+    if mirrored:
+        frame = cv2.flip(frame, 1)
+
+    now = time.monotonic()
+    fps = 0.9 * fps + 0.1 / (now - last_time)
+    last_time = now
+    cv2.putText(frame, f"{fps:.0f} FPS", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
     cv2.imshow("Pose Stickers", frame)
 
     # checks if you pressed q, but the window also won't show anything without waitKey
-    if cv2.waitKey(1) & 0xFF == ord("q"):
+    key = cv2.waitKey(1) & 0xFF
+    if key == ord("q"):
         break
+    if key == ord("m"):
+        mirrored = not mirrored
 
 detector.close()
 camera.release()
