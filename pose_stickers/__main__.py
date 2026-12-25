@@ -1,9 +1,16 @@
+import sys
 import time
 
 import cv2
 from pose_stickers.camera import open_camera
 from pose_stickers.detector import Detector, draw_points
+from pose_stickers.recorder import record
 from pose_stickers.stickers import draw_sticker, load_sticker
+
+if len(sys.argv) > 1:
+    if sys.argv[1] != "record":
+        sys.exit("Usage: python -m pose_stickers [record [name]]")
+    sys.exit(record(sys.argv[2:]))
 
 camera = open_camera()
 detector = Detector()
