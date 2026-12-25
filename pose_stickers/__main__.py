@@ -4,13 +4,20 @@ import time
 import cv2
 from pose_stickers.camera import open_camera
 from pose_stickers.detector import Detector, draw_points
-from pose_stickers.recorder import record
+from pose_stickers.features import to_features
+from pose_stickers.matcher import best_match, load_poses
+from pose_stickers.recorder import record, to_sample
 from pose_stickers.stickers import draw_sticker, load_sticker
+from pose_stickers.store import find_sticker
 
 if len(sys.argv) > 1:
     if sys.argv[1] != "record":
         sys.exit("Usage: python -m pose_stickers [record [name]]")
     sys.exit(record(sys.argv[2:]))
+
+poses = load_poses()
+if not poses:
+    sys.exit("No poses recorded yet. Run: python -m pose_stickers record")
 
 camera = open_camera()
 detector = Detector()
@@ -18,8 +25,7 @@ mirrored = True
 fps = 0
 last_time = time.monotonic()
 sticker_size = int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT) * 0.35)
-shocked = load_sticker("poses/shocked/sticker.jpg", sticker_size)
-neutral = load_sticker("poses/neutral/sticker.jpg", sticker_size)
+stickers = {name: load_sticker(find_sticker(name), sticker_size) for name in poses if find_sticker(name)}
 
 # a video is just loads of pictures, so keep grabbing one and showing it
 while True:
@@ -31,17 +37,9 @@ while True:
     result = detector.detect(frame)
     draw_points(frame, result)
 
-    # face is None when nobodys there, so skip those frames
-    if result.face_blendshapes and result.pose_landmarks:
-        face = {item.category_name: item.score for item in result.face_blendshapes}
-        # 15 and 16 are your wrists
-        left = result.pose_landmarks[15].visibility
-        right = result.pose_landmarks[16].visibility
-        print(f"mouth {face['jawOpen']:.2f}  left wrist {left:.2f}  right wrist {right:.2f}")
-
-    body = result.pose_landmarks
-    # smaller y means higher up
-    panic = bool(body) and body[15].y < body[0].y and body[16].y < body[0].y
+    sample = to_sample(result, frame.shape[1], frame.shape[0])
+    features = sample and to_features(sample)
+    pose, distance = best_match(features, poses) if features else ("neutral", 0)
 
     # flip before writing the text, otherwise the text is backwards
     if mirrored:
@@ -50,9 +48,10 @@ while True:
     now = time.monotonic()
     fps = 0.9 * fps + 0.1 / (now - last_time)
     last_time = now
-    cv2.putText(frame, f"{fps:.0f} FPS", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+    cv2.putText(frame, f"{fps:.0f} FPS  {pose} {distance:.2f}", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
-    draw_sticker(frame, shocked if panic else neutral)
+    if pose in stickers:
+        draw_sticker(frame, stickers[pose])
 
     cv2.imshow("Pose Stickers", frame)
 
