@@ -9,3 +9,5 @@ models/
 __pycache__/
 
 poses/*/sticker.*
+
+poses/*/samples.*
