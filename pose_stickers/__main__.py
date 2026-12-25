@@ -41,6 +41,10 @@ while True:
         right = result.pose_landmarks[16].visibility
         print(f"mouth {face['jawOpen']:.2f}  left wrist {left:.2f}  right wrist {right:.2f}")
 
+    body = result.pose_landmarks
+    # smaller y means higher up
+    panic = bool(body) and body[15].y < body[0].y and body[16].y < body[0].y
+
     # flip before writing the text, otherwise the text is backwards
     if mirrored:
         frame = cv2.flip(frame, 1)
@@ -49,6 +53,9 @@ while True:
     fps = 0.9 * fps + 0.1 / (now - last_time)
     last_time = now
     cv2.putText(frame, f"{fps:.0f} FPS", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
+
+    if panic:
+        cv2.putText(frame, "PANIC", (20, 90), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
 
     cv2.imshow("Pose Stickers", frame)
 
