@@ -3,6 +3,7 @@ import time
 
 import cv2
 from pose_stickers.detector import Detector
+from pose_stickers.stickers import draw_sticker, load_sticker
 
 # 0 is usually your built-in webcam, try 1 if your iphone pops up instead
 CAMERA_INDEX = 0
@@ -15,6 +16,8 @@ detector = Detector()
 mirrored = True
 fps = 0
 last_time = time.monotonic()
+sticker_size = int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT) * 0.35)
+sticker = load_sticker("poses/shocked/sticker.jpg", sticker_size)
 
 # a video is just loads of pictures, so keep grabbing one and showing it
 while True:
@@ -55,7 +58,7 @@ while True:
     cv2.putText(frame, f"{fps:.0f} FPS", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
     if panic:
-        cv2.putText(frame, "PANIC", (20, 90), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 0, 255), 2)
+        draw_sticker(frame, sticker)
 
     cv2.imshow("Pose Stickers", frame)
 
