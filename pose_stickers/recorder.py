@@ -59,7 +59,7 @@ def record_pose(camera, detector, name, progress):
     state = "ready"
     started = 0
     samples = []
-    hint = [] if path else [("Sit normally. Talk, look around.", BLACK)]
+    hint = [("Sit normally. Talk, look around.", BLACK)] if name == "neutral" else []
     notes = []
 
     while True:
