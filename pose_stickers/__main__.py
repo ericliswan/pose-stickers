@@ -1,17 +1,11 @@
-import sys
 import time
 
 import cv2
-from pose_stickers.detector import Detector
+from pose_stickers.camera import open_camera
+from pose_stickers.detector import Detector, draw_points
 from pose_stickers.stickers import draw_sticker, load_sticker
 
-# 0 is usually your built-in webcam, try 1 if your iphone pops up instead
-CAMERA_INDEX = 0
-
-camera = cv2.VideoCapture(CAMERA_INDEX)
-if not camera.isOpened():
-    sys.exit("Camera won't open. Check camera permissions for your terminal app.")
-
+camera = open_camera()
 detector = Detector()
 mirrored = True
 fps = 0
@@ -27,14 +21,7 @@ while True:
         break
 
     result = detector.detect(frame)
-    # draw a green dot on every point it found
-    height, width = frame.shape[:2]
-    for points in (result.pose_landmarks, result.left_hand_landmarks, result.right_hand_landmarks):
-        for point in points:
-            # points go from 0 to 1, so turn them into pixels
-            x = int(point.x * width)
-            y = int(point.y * height)
-            cv2.circle(frame, (x, y), 4, (0, 255, 0), -1)
+    draw_points(frame, result)
 
     # face is None when nobodys there, so skip those frames
     if result.face_blendshapes and result.pose_landmarks:

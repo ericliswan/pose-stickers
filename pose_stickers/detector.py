@@ -24,3 +24,13 @@ class Detector:
 
     def close(self):
         self.landmarker.close()
+
+
+def draw_points(frame, result):
+    height, width = frame.shape[:2]
+    for points in (result.pose_landmarks, result.left_hand_landmarks, result.right_hand_landmarks):
+        for point in points:
+            # points go from 0 to 1, so turn them into pixels
+            x = int(point.x * width)
+            y = int(point.y * height)
+            cv2.circle(frame, (x, y), 4, (0, 255, 0), -1)
