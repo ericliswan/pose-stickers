@@ -18,7 +18,8 @@ mirrored = True
 fps = 0
 last_time = time.monotonic()
 sticker_size = int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT) * 0.35)
-sticker = load_sticker("poses/shocked/sticker.jpg", sticker_size)
+shocked = load_sticker("poses/shocked/sticker.jpg", sticker_size)
+neutral = load_sticker("poses/neutral/sticker.jpg", sticker_size)
 
 # a video is just loads of pictures, so keep grabbing one and showing it
 while True:
@@ -51,8 +52,7 @@ while True:
     last_time = now
     cv2.putText(frame, f"{fps:.0f} FPS", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
 
-    if panic:
-        draw_sticker(frame, sticker)
+    draw_sticker(frame, shocked if panic else neutral)
 
     cv2.imshow("Pose Stickers", frame)
 
